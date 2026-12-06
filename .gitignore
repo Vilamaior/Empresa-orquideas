@@ -1,0 +1,14 @@
+# Credenciales (WiFi, API keys)
+secrets.h
+.env
+
+# Compilación Arduino / PlatformIO
+build/
+.pio/
+*.bin
+*.elf
+*.hex
+
+# Sistema
+.DS_Store
+Thumbs.db
