@@ -1,0 +1,14 @@
+{
+ "key": "before-and-after",
+ "cutout": "none",
+ "reel_captions": "hide",
+ "steps": [
+  "run measure.py      # localiza la palabra de pago (COMMIT) y comprueba que hay tiempo para el barrido",
+  "edit el bloque CLIP en build.py: COMMIT, LABELS, ACCENT, AFTER_GRADE",
+  "run build.py",
+  "hf lint",
+  "hf snapshot --at 0.2,1.5,3.0",
+  "hf render",
+  "run check.py      # fotogramas, que el barrido llegue a REST_SPLIT y se quede quieto"
+ ]
+}

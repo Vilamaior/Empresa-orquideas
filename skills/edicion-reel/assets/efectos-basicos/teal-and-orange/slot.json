@@ -1,0 +1,14 @@
+{
+ "key": "teal-and-orange",
+ "cutout": "none",
+ "reel_captions": "keep",
+ "steps": [
+  "run measure.py      # brillo y saturacion reales del plano, para no quemar luces ni ensuciar sombras",
+  "edit el bloque CLIP en build.py: INTENSITY (measure.py sugiere uno), CENTER si la cara no esta centrada",
+  "run build.py",
+  "hf lint",
+  "hf snapshot --at 0.3,1.5,3.0",
+  "hf render",
+  "run check.py      # fotogramas, que el grado cambio de verdad y no quema luces"
+ ]
+}

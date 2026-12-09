@@ -1,0 +1,15 @@
+{
+ "key": "title-card",
+ "cutout": "none",
+ "reel_captions": "keep",
+ "steps": [
+  "run measure.py      # mide si la tarjeta y el cruce caben en el tramo, si el titular entra en el ancho",
+  "edit el bloque CLIP en build.py: KICKER, HEADLINE, FOOTER, colores",
+  "run build.py SAFE=1      # imprime avisos (!!) si el titular no cabe",
+  "hf lint",
+  "hf snapshot --at 0.3,1.2,2.4,3.0",
+  "run build.py      # guia fuera",
+  "hf render",
+  "run check.py      # fotogramas, tamano, contact sheet"
+ ]
+}

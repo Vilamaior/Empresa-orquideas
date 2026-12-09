@@ -1,0 +1,14 @@
+{
+ "key": "subtitulo-karaoke",
+ "cutout": "none",
+ "reel_captions": "hide",
+ "steps": [
+  "run measure.py      # ajusta el inicio real de cada palabra (Whisper se adelanta hasta 0.3s) y revisa huecos",
+  "edit el bloque CLIP en build.py: colores, fuente (si no son los de 09-efectos-basicos.md generado)",
+  "run build.py",
+  "hf lint",
+  "hf snapshot --at 0.5,1.5,2.5",
+  "hf render",
+  "run check.py      # fotogramas, que las palabras cambien de color en su momento"
+ ]
+}

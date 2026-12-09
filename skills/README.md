@@ -4,4 +4,4 @@ Una carpeta por skill, cada una con su `SKILL.md` (y archivos de apoyo si los ne
 
 ## Skills guardadas
 
-- `edicion-reel/`: meta-skill que crea un editor de reels personalizado a partir de una entrevista. Incluye `references/` (entrevista, diagnóstico, generación y plantilla). Falta la carpeta `assets/` (motor-scripts, motor-refs y efectos-basicos).
+- `edicion-reel/`: meta-skill que crea un editor de reels personalizado a partir de una entrevista. Completa: `references/` (entrevista, diagnóstico, generación y plantilla) y `assets/` (motor-scripts, motor-refs y 10 efectos básicos).

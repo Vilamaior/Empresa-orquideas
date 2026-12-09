@@ -1,0 +1,15 @@
+{
+ "key": "palabra-detras-cabeza",
+ "cutout": "layer",
+ "reel_captions": "hide",
+ "steps": [
+  "run measure.py      # mide la silueta real (recorte de fondo) para saber donde cae el cuerpo y que tamano de letra se ve bien tapado",
+  "edit el bloque CLIP en build.py: WORD, FONT_SIZE (measure.py sugiere uno), TOP",
+  "run build.py SAFE=1",
+  "hf lint",
+  "hf snapshot --at <tiempos que build.py imprime>",
+  "run build.py",
+  "hf render",
+  "run check.py      # fotogramas, que la palabra quede de verdad tapada por el cuerpo una parte del tiempo"
+ ]
+}
