@@ -1,0 +1,32 @@
+{
+  "_nota": "Borrador del perfil para generar el editor de reels del negocio de orquídeas. Los campos null se completan en la entrevista (Fase A). Datos confirmados por Zalo el 2026-12-09.",
+  "marca_slug": null,
+  "marca_nombre": null,
+  "contenido": {
+    "tipo": null,
+    "finalidad": null,
+    "cta": null,
+    "plataformas": ["youtube-shorts", "instagram-reels", "pinterest", "tiktok"],
+    "_plataformas_nota": "Zalo indica en cada vídeo para qué red es.",
+    "bruto": null,
+    "idioma": "es",
+    "duracion_max_s": 50
+  },
+  "pantalla": { "aparece": null, "formato": null, "screenshare": null, "pip_pos": null },
+  "marca": {
+    "colores": { "base": "#0B0D0B", "fondo": "#0B0D0B", "acento": "#A8C69F", "secundario": "#1F5A3A", "texto": "#F4F1EA" },
+    "_colores_nota": "Negro = marca premium; verde = ecológica y natural. Negro carbón, verde bosque (#1F5A3A, barras y botones), verde salvia (#A8C69F, palabra clave), blanco hueso (texto).",
+    "fuentes": { "display": "Inter", "texto": "Inter" },
+    "logo": null,
+    "estetica": "sobria-premium-natural",
+    "referencia": null
+  },
+  "ritmo": { "velocidad": null, "cold_open": null, "musica": null, "sfx": null },
+  "broll": { "real": null, "ia": null, "propios": null, "rotulos": null, "dataviz": null },
+  "efectos": { "incluidos": null },
+  "texto": { "subtitulos": "resaltado", "keywords_tipo": null },
+  "entrega": { "resolucion": "1080x1920", "carpeta": null, "revision": null },
+  "control": { "revisor": null, "autonomia": null },
+  "_entorno": "Edición en la nube de Claude (no en el Mac). ffmpeg, Node 22, Hyperframes y Groq (clave como Network secret de api.groq.com) ya instalados y comprobados.",
+  "_deps_necesarias": ["ffmpeg", "node", "hyperframes", "groq"]
+}
