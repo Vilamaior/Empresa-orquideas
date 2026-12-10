@@ -16,6 +16,7 @@ Cada skill va en su propia carpeta con un archivo `SKILL.md`. Por ejemplo:
 - `editor-video-orquideas/`: montaje de vídeos verticales para redes sociales.
 - `datos-una-vez/`: principio de diseño para no introducir un dato dos veces.
 - `edicion-reel/`: meta-skill que entrevista a la persona y genera su propio editor de reels personalizado.
+- `reel-edita-cuidandoorquideas/`: editor de reels de cuidandoorquideas (generado con `edicion-reel`, versión 1 en afinado).
 
 ### `arduino/`
 Cada programa va en su propia carpeta con el mismo nombre que su archivo `.ino`

@@ -1,32 +1,36 @@
 {
-  "_nota": "Borrador del perfil para generar el editor de reels del negocio de orquídeas. Los campos null se completan en la entrevista (Fase A). Datos confirmados por Zalo el 2026-12-09.",
-  "marca_slug": null,
-  "marca_nombre": null,
+  "marca_slug": "cuidandoorquideas",
+  "marca_nombre": "cuidandoorquideas",
   "contenido": {
-    "tipo": null,
-    "finalidad": null,
+    "tipo": "faceless-manos-y-plantas",
+    "finalidad": "organico",
+    "_finalidad_nota": "Primero comunidad; más adelante venta (kits, vitrinas).",
     "cta": null,
-    "plataformas": ["youtube-shorts", "instagram-reels", "pinterest", "tiktok"],
-    "_plataformas_nota": "Zalo indica en cada vídeo para qué red es.",
-    "bruto": null,
+    "plataformas": ["youtube-shorts", "instagram-reels", "tiktok", "pinterest"],
+    "bruto": "clips-sueltos",
     "idioma": "es",
     "duracion_max_s": 50
   },
-  "pantalla": { "aparece": null, "formato": null, "screenshare": null, "pip_pos": null },
+  "pantalla": { "aparece": "no", "formato": "full", "screenshare": null, "pip_pos": null },
   "marca": {
     "colores": { "base": "#0B0D0B", "fondo": "#0B0D0B", "acento": "#A8C69F", "secundario": "#1F5A3A", "texto": "#F4F1EA" },
-    "_colores_nota": "Negro = marca premium; verde = ecológica y natural. Negro carbón, verde bosque (#1F5A3A, barras y botones), verde salvia (#A8C69F, palabra clave), blanco hueso (texto).",
     "fuentes": { "display": "Inter", "texto": "Inter" },
-    "logo": null,
+    "logo": { "tiene": false, "archivo": null, "posicion": "arriba-dcha" },
     "estetica": "sobria-premium-natural",
     "referencia": null
   },
-  "ritmo": { "velocidad": null, "cold_open": null, "musica": null, "sfx": null },
-  "broll": { "real": null, "ia": null, "propios": null, "rotulos": null, "dataviz": null },
-  "efectos": { "incluidos": null },
-  "texto": { "subtitulos": "resaltado", "keywords_tipo": null },
-  "entrega": { "resolucion": "1080x1920", "carpeta": null, "revision": null },
-  "control": { "revisor": null, "autonomia": null },
-  "_entorno": "Edición en la nube de Claude (no en el Mac). ffmpeg, Node 22, Hyperframes y Groq (clave como Network secret de api.groq.com) ya instalados y comprobados.",
-  "_deps_necesarias": ["ffmpeg", "node", "hyperframes", "groq"]
+  "ritmo": { "velocidad": "agil", "cold_open": true, "musica": "nada", "sfx": "ninguno" },
+  "broll": { "real": false, "ia": false, "propios": { "usa": false, "carpeta": null }, "rotulos": "lo-justo", "dataviz": true },
+  "efectos": { "incluidos": ["subtitulo-karaoke"] },
+  "texto": { "subtitulos": "resaltado", "keywords_tipo": ["cifras", "nombres", "consejos"] },
+  "entrega": {
+    "resolucion": "1080x1920",
+    "carpeta": "Google Drive: Negocios/Macetas orquidias/Vídeos y fotos",
+    "entrada_drive_id": "1qO2rylLdJ5ejC7jFeDnlMGMGGCZgSaUI",
+    "salida_drive_id": "17Lk8Igcar_Vok6o-Lf27nRgJd-wtFMiA",
+    "revision": "zalo-revisa-en-drive"
+  },
+  "control": { "revisor": false, "autonomia": "consulta" },
+  "_entorno": "Nube de Claude: ffmpeg, Node, Hyperframes y Groq (secreto de red api.groq.com) instalados por el script de arranque.",
+  "_deps_necesarias": ["ffmpeg", "node", "hyperframes", "groq", "requests", "numpy", "Pillow"]
 }

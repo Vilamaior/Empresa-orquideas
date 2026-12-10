@@ -1,0 +1,10 @@
+/* Fuentes que usan los 10 efectos de efectos-basicos (recortado de reel-edita-studio/efectos-studio/engine/fonts).
+   Variable fonts de Google Fonts (SIL OFL, ver OFL.txt), un archivo sirve varios pesos via font-weight. */
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:700;font-display:block;src:url('InterTight-700-normal.woff2') format('woff2');}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:800;font-display:block;src:url('InterTight-800-normal.woff2') format('woff2');}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:900;font-display:block;src:url('InterTight-900-normal.woff2') format('woff2');}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:block;src:url('Inter-500-normal.woff2') format('woff2');}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:500;font-display:block;src:url('Montserrat-500-normal.woff2') format('woff2');}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:block;src:url('Poppins-600-normal.woff2') format('woff2');}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:block;src:url('Poppins-700-normal.woff2') format('woff2');}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:block;src:url('JetBrainsMono-500-normal.woff2') format('woff2');}
