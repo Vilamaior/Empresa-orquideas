@@ -16,7 +16,7 @@ BASE_COLOR = '#F4F1EA'      # blanco hueso
 PILL_BG = 'rgba(11,13,11,.88)'  # negro carbon
 FONT = 'Inter'
 MAX_WORDS_PER_GROUP = 4
-BOTTOM = 520        # px desde abajo: por encima de la zona de la interfaz de las apps (sin cara en plano)
+BOTTOM = 820        # px desde abajo: por encima de la zona de la interfaz de las apps (sin cara en plano)
 # =====================================================================================
 
 HERE = os.path.dirname(os.path.abspath(__file__))

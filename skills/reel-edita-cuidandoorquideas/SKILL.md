@@ -36,7 +36,8 @@ lees el vídeo y propones el tratamiento que encaja con ESE contenido. La identi
 - **Comprueba al empezar:** `ffmpeg`, `npx hyperframes --version` (o `hyperframes --version`), y que Groq responde.
   En la nube de Claude la clave de Groq la inyecta el entorno (secreto de red de `api.groq.com`): exporta
   `GROQ_API_KEY=placeholder` antes de llamar a `scripts/transcribe_groq.py`. Fuera de la nube, `.env.local`.
-- Transcribe SIEMPRE con `scripts/transcribe_groq.py --language es` (nunca a mano). Si hay nombres botánicos
+- Transcribe SIEMPRE con `scripts/transcribe_groq.py --language es` (nunca a mano) y convierte su salida con
+  `python3 scripts/to_motor_json.py <in> <out>` antes de `islands.py`/`verify-cut.py`/`captions.py` (formatos distintos). Si hay nombres botánicos
   difíciles, `--prompt` con una lista corta de palabras sueltas (p. ej. "Phalaenopsis, Paphiopedilum, keiki").
 - **Resolución:** 1080x1920, 30 fps. **Duración máxima: 50 s.**
 - **Red de destino:** Zalo dice para qué red es cada vídeo. Si no lo dice, pregunta; si no está, prepara
@@ -94,6 +95,17 @@ en cada beat (≤ 4 s entre cambios visuales).
    - **Pinterest:** título ≤ 100 caracteres con palabras de búsqueda al principio, 2-4 frases con palabras clave
      naturales, enlace de destino si existe, tablero sugerido ("Cuidado de orquídeas", "Vitrinas y terrarios").
 4. Pregunta a Zalo qué cambiaría y anótalo (afinado de la v1).
+
+## Lecciones del afinado (reel 1, 2026-12-10)
+- **Descarga desde Drive:** el conector devuelve el archivo en base64 y no sirve para vídeos; pide a Zalo que
+  adjunte el clip en el chat (o usa una carpeta conectada del Mac).
+- **Subida a Drive:** el conector acepta como mucho ~7 MB. Sube una versión a ~1,8 Mbps
+  (`-b:v 1.8M -maxrate 2M -bufsize 4M`) y entrega la versión completa en el chat.
+- **Clips de WhatsApp** llegan a ~480x850: avisa de que se verán algo borrosos y pide el original del móvil.
+- **Altura de subtítulos:** con objetos en el suelo, `BOTTOM = 820` (franja media) evita tapar macetas y placas.
+  Comprueba en el plan dónde están los objetos y ajusta.
+- **Rótulos:** chips arriba a la izquierda/derecha (`top:150px`), etiqueta pequeña en verde salvia + nombre en
+  blanco hueso, sobre caja negro carbón con barra verde bosque.
 
 ## Reglas que no se negocian
 - Brutos intactos. Salida en `edicion/` y `motion/`, entrega en Drive.
