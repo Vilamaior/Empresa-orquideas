@@ -22,7 +22,7 @@ lees el vídeo y propones el tratamiento que encaja con ESE contenido. La identi
 3. **Nada se monta sin pasar la COMPUERTA DURA:** `verify-cut.py` exit 0 antes de animar. (Revisor automático
    desactivado en el perfil: revisa Zalo.)
 4. **No inventar datos.** Humedad, temperatura, lux, días o precios solo si los dice Zalo o se ven en pantalla.
-5. **Su voz es la suya.** Nunca clonar ni sintetizar voz. Sin música ni efectos de sonido (perfil: solo voz).
+5. **Su voz es la suya.** Nunca clonar ni sintetizar voz. Sin música; solo el sonido de impacto del arranque (perfil: solo voz en el cuerpo).
 
 ## Entrada, carpetas y entorno
 
@@ -106,6 +106,14 @@ en cada beat (≤ 4 s entre cambios visuales).
   Comprueba en el plan dónde están los objetos y ajusta.
 - **Rótulos:** chips arriba a la izquierda/derecha (`top:150px`), etiqueta pequeña en verde salvia + nombre en
   blanco hueso, sobre caja negro carbón con barra verde bosque.
+
+## Preferencias confirmadas por Zalo (reel 1)
+- **Arranque con "explosión":** el cold open (2 s) empieza con un golpe visual: destello, zoom de impacto de 1.45 a 1,
+  temblor corto, anillos verde salvia/bosque que se expanden, partículas y el texto-gancho que entra de golpe.
+  Plantilla Hyperframes: `assets/coldopen-explosion.html` (cambia `assets/co.mp4` y el texto). Lleva un sonido de
+  impacto (`boom` + `whoosh` de `scripts/make-sfx.sh`) SOLO en esos 2 s; el resto del reel, solo voz.
+- **Subtítulos en verde:** palabras aún no dichas en verde apagado `#6E8C68`, la que suena y las ya dichas en verde
+  salvia `#A8C69F` (en `build.py` del karaoke: `BASE_COLOR`/`KEYWORD_COLOR`).
 
 ## Reglas que no se negocian
 - Brutos intactos. Salida en `edicion/` y `motion/`, entrega en Drive.

@@ -37,7 +37,7 @@ Todavía no hay logo. Cuando exista: pequeño, arriba a la derecha, lejos del te
 - Corrección de color suave: negros profundos, verdes naturales de las hojas. No cambiar el color real de las flores.
 
 ## Sonido
-Solo la voz de Zalo. Sin música ni efectos de sonido (la música, si la quiere, la añade él en la app al publicar).
+Solo la voz de Zalo, salvo un sonido de impacto en el arranque de 2 s. Sin música (la música, si la quiere, la añade él en la app al publicar).
 Voz limpia: `afftdn` + `loudnorm` a unos -14 LUFS.
 
 ## Posición del texto (regla del motor)

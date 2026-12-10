@@ -11,8 +11,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '_sh
 import fxlib  # noqa: E402
 
 # =====================================================================================  BLOQUE CLIP
-KEYWORD_COLOR = '#A8C69F'   # verde salvia (acento cuidandoorquideas)
-BASE_COLOR = '#F4F1EA'      # blanco hueso
+KEYWORD_COLOR = '#A8C69F'   # verde salvia: palabra que suena y ya dichas
+BASE_COLOR = '#6E8C68'      # verde apagado: palabras aun no dichas (Zalo quiere subtitulos en verde)
 PILL_BG = 'rgba(11,13,11,.88)'  # negro carbon
 FONT = 'Inter'
 MAX_WORDS_PER_GROUP = 4
