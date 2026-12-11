@@ -1,0 +1,15 @@
+{
+ "key": "split-screen",
+ "cutout": "none",
+ "reel_captions": "hide",
+ "steps": [
+  "run measure.py      # duracion del origen completo, para elegir TOP_AT y BOTTOM_AT dentro de rango",
+  "edit el bloque CLIP en build.py: TOP_AT, BOTTOM_AT, etiquetas, color",
+  "run build.py SAFE=1",
+  "hf lint",
+  "hf snapshot --at 0.3,1.5,3.0",
+  "run build.py",
+  "hf render",
+  "run check.py      # fotogramas, que las dos mitades sean de verdad distintas, sheet"
+ ]
+}
