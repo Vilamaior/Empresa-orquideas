@@ -22,7 +22,7 @@ lees el vídeo y propones el tratamiento que encaja con ESE contenido. La identi
 3. **Nada se monta sin pasar la COMPUERTA DURA:** `verify-cut.py` exit 0 antes de animar. (Revisor automático
    desactivado en el perfil: revisa Zalo.)
 4. **No inventar datos.** Humedad, temperatura, lux, días o precios solo si los dice Zalo o se ven en pantalla.
-5. **Su voz es la suya.** Nunca clonar ni sintetizar voz. Sin música; solo el sonido de impacto del arranque (perfil: solo voz en el cuerpo).
+5. **Su voz es la suya.** Nunca clonar ni sintetizar voz. Música de fondo original suave bajo la voz + sonido de impacto en el arranque (ver Preferencias).
 
 ## Entrada, carpetas y entorno
 
@@ -114,6 +114,12 @@ en cada beat (≤ 4 s entre cambios visuales).
   impacto (`boom` + `whoosh` de `scripts/make-sfx.sh`) SOLO en esos 2 s; el resto del reel, solo voz.
 - **Subtítulos en verde:** palabras aún no dichas en verde apagado `#6E8C68`, la que suena y las ya dichas en verde
   salvia `#A8C69F` (en `build.py` del karaoke: `BASE_COLOR`/`KEYWORD_COLOR`).
+
+- **Música de fondo (2026-12-11):** el vídeo solo con voz "se siente vacío". Por defecto, música ORIGINAL generada
+  con `python3 assets/musica/generar_musica.py salida.wav <segundos>` (instrumental suave, sin derechos de nadie:
+  vale para YouTube, Instagram, TikTok y Pinterest). Mezcla: entra tras el arranque (`adelay`), `volume=0.22`
+  (~13 dB por debajo de la voz), `sidechaincompress` con la voz y `loudnorm` final a -14 LUFS. Si Zalo aporta un
+  tema de Uppbeat/otra biblioteca, usarlo y poner el crédito que pida su licencia en la descripción.
 
 ## Reglas que no se negocian
 - Brutos intactos. Salida en `edicion/` y `motion/`, entrega en Drive.
