@@ -90,7 +90,8 @@ en cada beat (≤ 4 s entre cambios visuales).
 3. Sube a "Material a revisar (por ceo)" y entrega en el chat con la descripción para la red pedida:
    - **Instagram Reels:** 1ª línea gancho, 2-4 líneas de valor, llamada a la acción, 5-8 hashtags de nicho
      (#orquideas #phalaenopsis #cuidadoorquideas #vitrinaorquideas #plantasdeinterior).
-   - **TikTok:** 1-2 frases + 3-5 hashtags; sugiere texto de portada.
+   - **TikTok:** 1-2 frases + 3-5 hashtags.
+   - **Portada:** genera siempre la portada con el modelo aprobado (ver "Portada" en Preferencias).
    - **YouTube Shorts:** título < 60 caracteres con la palabra clave al principio, 2-3 líneas de descripción.
    - **Pinterest:** título ≤ 100 caracteres con palabras de búsqueda al principio, 2-4 frases con palabras clave
      naturales, enlace de destino si existe, tablero sugerido ("Cuidado de orquídeas", "Vitrinas y terrarios").
@@ -111,7 +112,7 @@ en cada beat (≤ 4 s entre cambios visuales).
 - **Arranque con "explosión":** el cold open (2 s) empieza con un golpe visual: destello, zoom de impacto de 1.45 a 1,
   temblor corto, anillos verde salvia/bosque que se expanden, partículas y el texto-gancho que entra de golpe.
   Plantilla Hyperframes: `assets/coldopen-explosion.html` (cambia `assets/co.mp4` y el texto). Lleva un sonido de
-  impacto (`boom` + `whoosh` de `scripts/make-sfx.sh`) SOLO en esos 2 s; el resto del reel, solo voz.
+  impacto (`boom` + `whoosh` de `scripts/make-sfx.sh`) en esos 2 s; luego voz + música de fondo suave (abajo).
 - **Subtítulos en verde:** palabras aún no dichas en verde apagado `#6E8C68`, la que suena y las ya dichas en verde
   salvia `#A8C69F` (en `build.py` del karaoke: `BASE_COLOR`/`KEYWORD_COLOR`).
 
@@ -126,6 +127,27 @@ en cada beat (≤ 4 s entre cambios visuales).
   barre la pantalla + 4 esquinas de visor que entran de golpe, con `whoosh` + `ding` suaves. Funciones `hud()` y
   `chip()` en `assets/reel01-main-ejemplo.html` (no depende de la posición del objeto: vale con cámara en mano).
 
+- **Portada del Short/Reel (modelo aprobado 2026-12-11):** 1080x1920, franja superior negro carbón con
+  "cuidandoorquideas" + línea verde bosque, fotograma del vídeo oscurecido, píldora verde bosque ("PARTE 1"…),
+  titular grande blanco hueso con UNA palabra clave en verde salvia subrayada, y **borde verde** (marco verde bosque
+  28 px + línea interior verde salvia 5 px). Script: `assets/portada/generar_portada.py` (ejemplo aprobado:
+  `assets/portada/portada-ejemplo-reel01.png`). Saca el fotograma de `edicion/corte-final.mp4` (sin subtítulos):
+  `ffmpeg -ss <seg> -i edicion/corte-final.mp4 -frames:v 1 f.png`, y luego
+  `python3 assets/portada/generar_portada.py --frame f.png --salida portada.png --titulo "¿Una maceta|que se riega|*sola?" --etiqueta "PARTE 1"`.
+  Entrégala en Drive junto al vídeo.
+
+## Reel de referencia: línea a seguir (v4 del reel 1, aprobada 2026-12-11)
+Los siguientes reels se hacen en esta línea salvo que Zalo pida otra cosa:
+1. **Arranque "explosión"** de 2 s con el gancho (`assets/coldopen-explosion.html`) + `boom`/`whoosh`.
+2. **Cuerpo** cortado por silencios, karaoke en verde (`BOTTOM = 820`), chips de rótulo arriba.
+3. **Efecto escáner** cada vez que se presenta una pieza clave (funciones `hud()`/`chip()` de
+   `assets/reel01-main-ejemplo.html`, que es la composición completa de la v4).
+4. **Música original** de `assets/musica/generar_musica.py` bajo la voz, con la mezcla de arriba (-14 LUFS final).
+5. **Cierre** con tarjeta final de marca (en la misma composición de ejemplo).
+6. **Portada** con borde verde (`assets/portada/`).
+Vídeo de referencia: archivos del proyecto `editor-video/2026-12-10_presentacion-maceta_v4.mp4` y en Drive
+"Material a revisar (por ceo)" (id 1N06y8sTTIXn8KkSt1ZMZDyJCHBHLrRjK).
+
 ## Reglas que no se negocian
 - Brutos intactos. Salida en `edicion/` y `motion/`, entrega en Drive.
 - Corte por silencedetect (islands → cut → verify), nunca por timestamps de Whisper.
@@ -133,7 +155,7 @@ en cada beat (≤ 4 s entre cambios visuales).
 - Tratamiento propuesto según el contenido, no molde fijo; plan aprobado por Zalo antes de montar.
 - Texto nunca en el 20 % inferior ni tapando lo que se enseña de la planta.
 - Beat visual ≤ 4 s (`scripts/lint-timeline.py`). Cero repeticiones y cero silencios en el cuerpo.
-- Máximo 50 s. Solo voz (sin música ni SFX). Sin imágenes de IA. Datos solo reales.
+- Máximo 50 s. Voz de Zalo + música original suave + SFX solo en arranque y escáner. Sin imágenes de IA. Datos solo reales.
 - Que NO parezca hecho por IA: nada de píldoras-capítulo genéricas ni etiquetas tipo "EL PROBLEMA".
 - Determinismo Hyperframes: sin `Math.random()`/`Date.now()`; `repeat` finito; timelines `paused`.
 - Ahorra créditos: pocos fotogramas a baja resolución para revisar, y no rehacer sin el "ok" de Zalo.

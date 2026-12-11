@@ -6,23 +6,73 @@
     "finalidad": "organico",
     "_finalidad_nota": "Primero comunidad; más adelante venta (kits, vitrinas).",
     "cta": null,
-    "plataformas": ["youtube-shorts", "instagram-reels", "tiktok", "pinterest"],
+    "plataformas": [
+      "youtube-shorts",
+      "instagram-reels",
+      "tiktok",
+      "pinterest"
+    ],
     "bruto": "clips-sueltos",
     "idioma": "es",
     "duracion_max_s": 50
   },
-  "pantalla": { "aparece": "no", "formato": "full", "screenshare": null, "pip_pos": null },
+  "pantalla": {
+    "aparece": "no",
+    "formato": "full",
+    "screenshare": null,
+    "pip_pos": null
+  },
   "marca": {
-    "colores": { "base": "#0B0D0B", "fondo": "#0B0D0B", "acento": "#A8C69F", "secundario": "#1F5A3A", "texto": "#F4F1EA" },
-    "fuentes": { "display": "Inter", "texto": "Inter" },
-    "logo": { "tiene": false, "archivo": null, "posicion": "arriba-dcha" },
+    "colores": {
+      "base": "#0B0D0B",
+      "fondo": "#0B0D0B",
+      "acento": "#A8C69F",
+      "secundario": "#1F5A3A",
+      "texto": "#F4F1EA"
+    },
+    "fuentes": {
+      "display": "Inter",
+      "texto": "Inter"
+    },
+    "logo": {
+      "tiene": false,
+      "archivo": null,
+      "posicion": "arriba-dcha"
+    },
     "estetica": "sobria-premium-natural",
     "referencia": null
   },
-  "ritmo": { "velocidad": "agil", "cold_open": true, "musica": "nada", "sfx": "ninguno" },
-  "broll": { "real": false, "ia": false, "propios": { "usa": false, "carpeta": null }, "rotulos": "lo-justo", "dataviz": true },
-  "efectos": { "incluidos": ["subtitulo-karaoke"] },
-  "texto": { "subtitulos": "resaltado", "keywords_tipo": ["cifras", "nombres", "consejos"] },
+  "ritmo": {
+    "velocidad": "agil",
+    "cold_open": true,
+    "cold_open_estilo": "explosion",
+    "musica": "original-generada-suave",
+    "sfx": "solo-arranque-y-escaner",
+    "_nota": "Cambiado 2026-12-11: la entrevista decía solo voz; Zalo pidió música porque el vídeo se sentía vacío."
+  },
+  "broll": {
+    "real": false,
+    "ia": false,
+    "propios": {
+      "usa": false,
+      "carpeta": null
+    },
+    "rotulos": "lo-justo",
+    "dataviz": true
+  },
+  "efectos": {
+    "incluidos": [
+      "subtitulo-karaoke"
+    ]
+  },
+  "texto": {
+    "subtitulos": "resaltado",
+    "keywords_tipo": [
+      "cifras",
+      "nombres",
+      "consejos"
+    ]
+  },
   "entrega": {
     "resolucion": "1080x1920",
     "carpeta": "Google Drive: Negocios/Macetas orquidias/Vídeos y fotos",
@@ -30,7 +80,24 @@
     "salida_drive_id": "17Lk8Igcar_Vok6o-Lf27nRgJd-wtFMiA",
     "revision": "zalo-revisa-en-drive"
   },
-  "control": { "revisor": false, "autonomia": "consulta" },
+  "control": {
+    "revisor": false,
+    "autonomia": "consulta"
+  },
   "_entorno": "Nube de Claude: ffmpeg, Node, Hyperframes y Groq (secreto de red api.groq.com) instalados por el script de arranque.",
-  "_deps_necesarias": ["ffmpeg", "node", "hyperframes", "groq", "requests", "numpy", "Pillow"]
+  "_deps_necesarias": [
+    "ffmpeg",
+    "node",
+    "hyperframes",
+    "groq",
+    "requests",
+    "numpy",
+    "Pillow"
+  ],
+  "portada": {
+    "plantilla": "assets/portada/generar_portada.py",
+    "borde": "verde (bosque 28px + salvia 5px)",
+    "aprobada": "2026-12-11"
+  },
+  "referencia_aprobada": "Reel 1 v4 (2026-12-10_presentacion-maceta_v4.mp4)"
 }
