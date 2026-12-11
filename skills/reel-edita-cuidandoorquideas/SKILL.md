@@ -121,6 +121,11 @@ en cada beat (≤ 4 s entre cambios visuales).
   (~13 dB por debajo de la voz), `sidechaincompress` con la voz y `loudnorm` final a -14 LUFS. Si Zalo aporta un
   tema de Uppbeat/otra biblioteca, usarlo y poner el crédito que pida su licencia en la descripción.
 
+- **Efecto "escáner" al presentar piezas/productos (2026-12-11):** cuando aparece en pantalla una pieza clave
+  (placa, báscula, sensor, kit), destello suave + viñeta con brillo verde bosque + línea de escaneo verde salvia que
+  barre la pantalla + 4 esquinas de visor que entran de golpe, con `whoosh` + `ding` suaves. Funciones `hud()` y
+  `chip()` en `assets/reel01-main-ejemplo.html` (no depende de la posición del objeto: vale con cámara en mano).
+
 ## Reglas que no se negocian
 - Brutos intactos. Salida en `edicion/` y `motion/`, entrega en Drive.
 - Corte por silencedetect (islands → cut → verify), nunca por timestamps de Whisper.
