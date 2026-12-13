@@ -1,0 +1,15 @@
+{
+ "key": "freeze-frame",
+ "cutout": "none",
+ "reel_captions": "keep",
+ "steps": [
+  "run measure.py      # busca el mejor instante para congelar: poco movimiento, sin desenfoque",
+  "edit el bloque CLIP en build.py: FREEZE_AT (o 'auto'), HOLD, LABEL",
+  "run build.py SAFE=1",
+  "hf lint",
+  "hf snapshot --at <tiempos que imprime build.py>",
+  "run build.py",
+  "hf render",
+  "run check.py      # fotogramas, que el congelado este realmente quieto, sheet"
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "efectos": [
+  {"key": "phone-mockup", "nombre": "Mockup de movil", "status": "listo", "origen": "reel-edita-studio (copiado tal cual)"},
+  {"key": "chart-grow", "nombre": "Grafico que crece", "status": "listo", "origen": "reel-edita-studio (copiado tal cual)"},
+  {"key": "orbit", "nombre": "Orbita", "status": "listo", "origen": "reel-edita-studio (copiado tal cual)"},
+  {"key": "title-card", "nombre": "Tarjeta de titulo", "status": "listo", "origen": "generalizado desde catalogo-10/title-card"},
+  {"key": "freeze-frame", "nombre": "Fotograma congelado con etiqueta", "status": "listo", "origen": "generalizado desde catalogo-10/freeze-frame"},
+  {"key": "split-screen", "nombre": "Pantalla dividida", "status": "listo", "origen": "generalizado desde catalogo-10/split-screen"},
+  {"key": "before-and-after", "nombre": "Antes y despues", "status": "listo", "origen": "generalizado desde catalogo-10/before-after (version propia de Raquel)"},
+  {"key": "teal-and-orange", "nombre": "Teal and orange", "status": "listo", "origen": "generalizado desde piloto/teal-and-orange"},
+  {"key": "subtitulo-karaoke", "nombre": "Subtitulo karaoke", "status": "listo", "origen": "generalizado desde piloto/subtitulo-karaoke"},
+  {"key": "palabra-detras-cabeza", "nombre": "Palabra gigante detras de la cabeza", "status": "listo", "origen": "generalizado desde piloto/palabra-detras-cabeza"}
+ ]
+}
