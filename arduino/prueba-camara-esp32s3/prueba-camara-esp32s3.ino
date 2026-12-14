@@ -60,13 +60,15 @@ static const char PAGINA[] = R"rawliteral(
    font-size:16px;text-decoration:none;display:inline-block}
 </style></head><body>
 <h2>Cámara ESP32-S3</h2>
-<img id="video" src="">
+<div id="caja"></div>
 <div>
  <button onclick="directo()">Vídeo en directo</button>
  <a href="/foto" target="_blank">Sacar foto</a>
 </div>
 <script>
- function directo(){document.getElementById('video').src=location.protocol+'//'+location.hostname+':81/stream';}
+ var v=document.createElement('img'); v.id='video';
+ document.getElementById('caja').appendChild(v);
+ function directo(){v.src=location.protocol+'//'+location.hostname+':81/stream';}
  directo();
 </script>
 </body></html>
