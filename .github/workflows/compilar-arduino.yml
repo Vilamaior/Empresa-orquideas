@@ -13,11 +13,15 @@ jobs:
         run: |
           arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-      - name: Compilar prueba-camara-esp32s3
+      - name: Compilar sketches
         run: |
-          arduino-cli compile --fqbn "esp32:esp32:esp32s3:PSRAM=opi,FlashSize=8M,PartitionScheme=huge_app,CDCOnBoot=cdc" \
-            --export-binaries arduino/prueba-camara-esp32s3
+          FQBN="esp32:esp32:esp32s3:PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,CDCOnBoot=default,UploadSpeed=115200"
+          for d in arduino/*/; do
+            [ -f "$d$(basename $d).ino" ] || continue
+            [ -f "${d}secrets.h.example" ] && [ ! -f "${d}secrets.h" ] && cp "${d}secrets.h.example" "${d}secrets.h"
+            echo "== $d"; arduino-cli compile --fqbn "$FQBN" --export-binaries "$d"
+          done
       - uses: actions/upload-artifact@v4
         with:
-          name: prueba-camara-esp32s3-bin
-          path: arduino/prueba-camara-esp32s3/build/**/*.merged.bin
+          name: binarios-esp32
+          path: arduino/*/build/**/*.merged.bin
