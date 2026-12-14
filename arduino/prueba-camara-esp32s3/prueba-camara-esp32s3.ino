@@ -56,21 +56,15 @@ static const char PAGINA[] = R"rawliteral(
 <style>
  body{background:#000;color:#3c3;font-family:sans-serif;text-align:center;margin:0;padding:12px}
  img{max-width:100%;border:2px solid #3c3;border-radius:6px}
- a,button{background:#3c3;color:#000;border:0;padding:12px 20px;margin:8px;border-radius:6px;
+ button{background:#3c3;color:#000;border:0;padding:12px 20px;margin:8px;border-radius:6px;
    font-size:16px;text-decoration:none;display:inline-block}
-</style></head><body>
+</style></head><body onload="directo=function(){var c=document.getElementById('caja');c.innerHTML='';var v=document.createElement('img');v.src=location.protocol+'//'+location.hostname+':81/stream';c.appendChild(v);};directo();">
 <h2>Cámara ESP32-S3</h2>
 <div id="caja"></div>
 <div>
  <button onclick="directo()">Vídeo en directo</button>
- <a href="/foto" target="_blank">Sacar foto</a>
+ <button onclick="window.open('/foto')">Sacar foto</button>
 </div>
-<script>
- var v=document.createElement('img'); v.id='video';
- document.getElementById('caja').appendChild(v);
- function directo(){v.src=location.protocol+'//'+location.hostname+':81/stream';}
- directo();
-</script>
 </body></html>
 )rawliteral";
 
