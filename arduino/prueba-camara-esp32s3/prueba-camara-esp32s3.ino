@@ -20,7 +20,17 @@
 #include "esp_camera.h"
 #include <WiFi.h>
 #include "esp_http_server.h"
-#include "secrets.h"
+// Si existe secrets.h, se conecta a tu WiFi. Si no existe, la placa crea
+// su propia red WiFi "Camara-Orquideas" (sin contraseña de tu casa):
+// conéctate a ella con el móvil y abre http://192.168.4.1
+#if __has_include("secrets.h")
+  #include "secrets.h"
+  #define USAR_WIFI_CASA 1
+#else
+  #define USAR_WIFI_CASA 0
+#endif
+#define RED_PROPIA_NOMBRE "Camara-Orquideas"
+#define RED_PROPIA_CLAVE  "orquideas123"   // mínimo 8 caracteres
 
 // ===== PINES DE LA CÁMARA =====
 #define PWDN_GPIO_NUM   -1
@@ -176,6 +186,7 @@ void setup() {
     while (true) delay(1000);  // sin cámara no hay nada que hacer
   }
 
+#if USAR_WIFI_CASA
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
@@ -185,10 +196,17 @@ void setup() {
     Serial.print(".");
   }
   Serial.println();
+  IPAddress ip = WiFi.localIP();
+#else
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(RED_PROPIA_NOMBRE, RED_PROPIA_CLAVE);
+  Serial.printf("Red propia creada: %s  (clave: %s)\n", RED_PROPIA_NOMBRE, RED_PROPIA_CLAVE);
+  IPAddress ip = WiFi.softAPIP();
+#endif
 
   iniciarServidor();
   Serial.print("¡Listo! Abre en el navegador:  http://");
-  Serial.println(WiFi.localIP());
+  Serial.println(ip);
 }
 
 void loop() {
