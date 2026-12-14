@@ -1,0 +1,23 @@
+name: Compilar sketches ESP32
+on:
+  push:
+    paths: ['arduino/**', '.github/workflows/compilar-arduino.yml']
+  workflow_dispatch:
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Instalar core ESP32
+        run: |
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+      - name: Compilar prueba-camara-esp32s3
+        run: |
+          arduino-cli compile --fqbn "esp32:esp32:esp32s3:PSRAM=opi,FlashSize=8M,PartitionScheme=huge_app,CDCOnBoot=cdc" \
+            --export-binaries arduino/prueba-camara-esp32s3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prueba-camara-esp32s3-bin
+          path: arduino/prueba-camara-esp32s3/build/**/*.merged.bin
