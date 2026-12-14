@@ -1,0 +1,27 @@
+name: Compilar sketches ESP32
+on:
+  push:
+    paths: ['arduino/**', '.github/workflows/compilar-arduino.yml']
+  workflow_dispatch:
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Instalar core ESP32
+        run: |
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+      - name: Compilar sketches
+        run: |
+          FQBN="esp32:esp32:esp32s3:PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,CDCOnBoot=default,UploadSpeed=115200"
+          for d in arduino/*/; do
+            [ -f "$d$(basename $d).ino" ] || continue
+            [ -f "${d}secrets.h.example" ] && [ ! -f "${d}secrets.h" ] && cp "${d}secrets.h.example" "${d}secrets.h"
+            echo "== $d"; arduino-cli compile --fqbn "$FQBN" --export-binaries "$d"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binarios-esp32
+          path: arduino/*/build/**/*.merged.bin
