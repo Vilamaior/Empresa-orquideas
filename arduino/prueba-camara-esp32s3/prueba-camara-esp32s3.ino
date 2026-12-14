@@ -58,7 +58,7 @@ static const char PAGINA[] = R"rawliteral(
  img{max-width:100%;border:2px solid #3c3;border-radius:6px}
  button{background:#3c3;color:#000;border:0;padding:12px 20px;margin:8px;border-radius:6px;
    font-size:16px;text-decoration:none;display:inline-block}
-</style></head><body onload="directo=function(){var c=document.getElementById('caja');c.innerHTML='';var v=document.createElement('img');v.src=location.protocol+'//'+location.hostname+':81/stream';c.appendChild(v);};directo();">
+</style></head><body onload="directo=function(){var c=document.getElementById('caja');c.innerHTML='';var v=document.createElement('img');v.setAttribute('src',location.protocol+'//'+location.hostname+':81/stream');c.appendChild(v);};directo();">
 <h2>Cámara ESP32-S3</h2>
 <div id="caja"></div>
 <div>
