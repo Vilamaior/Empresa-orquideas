@@ -50,26 +50,17 @@ httpd_handle_t servidor = NULL;
 
 // ---------- Página web ----------
 static const char PAGINA[] = R"rawliteral(
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cámara orquídeas</title>
-<style>
- body{background:#000;color:#3c3;font-family:sans-serif;text-align:center;margin:0;padding:12px}
- img{max-width:100%;border:2px solid #3c3;border-radius:6px}
- button{background:#3c3;color:#000;border:0;padding:12px 20px;margin:8px;border-radius:6px;
-   font-size:16px;text-decoration:none;display:inline-block}
-</style></head><body onload="directo=function(){var c=document.getElementById('caja');c.innerHTML='';var v=document.createElement('img');v.setAttribute('src',location.protocol+'//'+location.hostname+':81/stream');c.appendChild(v);};directo();">
+<html><body style="background:#000;color:#3c3;font-family:sans-serif;text-align:center"
+ onload="directo=function(){var c=document.getElementById('caja');c.innerHTML='';var v=document.createElement('img');v.style.maxWidth='100%';v.setAttribute('src',location.protocol+'//'+location.hostname+':81/stream');c.appendChild(v);};directo();">
 <h2>Cámara ESP32-S3</h2>
 <div id="caja"></div>
-<div>
- <button onclick="directo()">Vídeo en directo</button>
- <button onclick="window.open('/foto')">Sacar foto</button>
-</div>
+<button style="font-size:18px;padding:12px;margin:8px" onclick="directo()">Vídeo en directo</button>
+<button style="font-size:18px;padding:12px;margin:8px" onclick="window.open('/foto')">Sacar foto</button>
 </body></html>
 )rawliteral";
 
 static esp_err_t pagina_handler(httpd_req_t *req) {
-  httpd_resp_set_type(req, "text/html");
+  httpd_resp_set_type(req, "text/html; charset=utf-8");
   return httpd_resp_send(req, PAGINA, HTTPD_RESP_USE_STRLEN);
 }
 
