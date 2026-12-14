@@ -16,12 +16,14 @@ Ninguna extra: todo viene con el paquete de placas **esp32 de Espressif**
 
 ## Pasos
 1. Copia `secrets.h.example` como `secrets.h` en esta carpeta y escribe tu WiFi (red de 2,4 GHz).
-2. En el Arduino IDE, menú **Herramientas**:
-   - Placa: **ESP32S3 Dev Module**
+2. En el Arduino IDE, menú **Herramientas** (configuración probada con la placa de Zalo el 2026-12-14):
+   - Placa: **ESP32S3 Dev Module** (¡no "ESP32 Dev Module" ni "ESP32S3 Dev Module Octal (WROOM2)"!)
+   - Flash Mode: **QIO 80MHz** (con "OPI" el programa se cuelga y la placa se reinicia cada 8 s)
+   - Flash Size: **16MB**
+   - Partition Scheme: **16M Flash (3MB APP/9.9MB FATFS)**
    - PSRAM: **OPI PSRAM**
-   - Flash Size: el de tu placa (8 MB o 16 MB)
-   - USB CDC On Boot: **Enabled** (si usas el USB nativo de la placa)
-   - Partition Scheme: **Huge APP (3MB No OTA)** si diera error de tamaño
+   - USB CDC On Boot: **Disabled** (la placa usa el puerto `/dev/cu.usbserial-…`)
+   - Upload Speed: **115200** (a 921600 falla con "The chip stopped responding")
 3. Conecta la placa por USB y pulsa **Subir**.
 4. Abre el **Monitor Serie** a **115200** baudios. Verás algo así:
    ```
@@ -45,6 +47,10 @@ Ninguna extra: todo viene con el paquete de placas **esp32 de Espressif**
 | Se queda en "Conectando a la WiFi....." | Nombre/contraseña mal o la red es solo de 5 GHz |
 | Monitor Serie en blanco | USB CDC On Boot en "Disabled" o velocidad distinta de 115200 |
 | Imagen verdosa o muy oscura los primeros segundos | Normal: el sensor ajusta la exposición |
+
+## Dónde se guardan las fotos
+En ningún sitio de la placa: la foto se abre en el navegador y la guardas tú
+(en el móvil, mantener pulsada la imagen → Guardar; en el Mac, clic derecho → Guardar imagen).
 
 ## Versiones
 - v0.1 (2026-12-14): vídeo en directo + foto. Sin compilar en la nube (la red no permite
