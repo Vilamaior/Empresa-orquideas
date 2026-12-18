@@ -3,12 +3,15 @@
 Función `leerBotonOk()` con antirrebote, pulsación corta y pulsación larga, sin `delay()`.
 
 ## Conexión
-| Botón | Nano |
-|---|---|
-| Pata 1 | D2 |
-| Pata 2 | GND |
+Botón táctil TTP223 de la maceta v0.3, conector J11 "OK":
 
-No hace falta resistencia: se usa la pull-up interna.
+| TTP223 | Nano |
+|---|---|
+| GND (pin 1) | GND |
+| I/O (pin 2) | D6 |
+| VCC (pin 3) | 3,3 V (o 5 V) |
+
+Da HIGH mientras se toca. No necesita resistencia.
 
 ## Probarlo
 1. Abre `nano-boton-ok.ino` en el Arduino IDE.
