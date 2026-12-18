@@ -1,0 +1,22 @@
+name: Compilar sketches Arduino Nano
+on:
+  push:
+    paths: ['arduino/nano-*/**', 'arduino/maceta-*/**', '.github/workflows/compilar-nano.yml']
+  workflow_dispatch:
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Instalar core AVR y librerías
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+          arduino-cli lib install U8g2
+      - name: Compilar para Arduino Nano (ATmega328P)
+        run: |
+          for d in arduino/nano-*/ arduino/maceta-*/; do
+            [ -f "$d$(basename $d).ino" ] || continue
+            echo "== $d"; arduino-cli compile --fqbn arduino:avr:nano:cpu=atmega328 --warnings default "$d"
+          done
