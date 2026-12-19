@@ -76,7 +76,7 @@ El pin 1 de cada conector de la placa está marcado con un triángulo.
 
 | Qué | Conector | Cables (pin 1 → último) |
 |---|---|---|
-| Célula de carga | **CELULA** (J6) | rojo, negro, blanco, verde |
+| Célula de carga | **CELULA** | Cada cable al punto de **su mismo color** marcado en la placa: rojo con rojo (RED), negro con negro (BLK), blanco con blanco (WHT), verde con verde (GRN) |
 | Sensor de aire SHT45 | **SHT45** (J7) | negro (GND), rojo (3,3 V), azul (SDA), amarillo (SCL) |
 | Sensor de sustrato | **SUELO 1** (J2) | señal (AOUT), VCC, GND |
 | Bomba | **BOMBA** (J12) | rojo (+12 V), negro (−) |
@@ -116,7 +116,7 @@ SHT45:   OK
 Suelo 1: crudo 450
 ```
 
-- **Bascula: FALLO** → revisa que el HX711 está bien enchufado y el cable de la célula en CELULA.
+- **Bascula: FALLO** → revisa que el HX711 está bien enchufado y que cada cable de la célula está en el punto de su mismo color.
 - **SHT45: FALLO** → revisa el cable del SHT45 (el orden de colores).
 - **Suelo 1** debe dar un número que cambia al tocar el sensor con la mano mojada.
 - **La pantalla no se enciende** → revisa el cable PANTALLA y el orden de sus pines.
