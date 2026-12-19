@@ -46,6 +46,10 @@
 #include <EEPROM.h>
 #include <U8g2lib.h>
 
+// Los textos fijos van en la memoria de programa (PSTR / F) porque la RAM del Nano
+// es solo de 2 KB. copiaP() pasa uno de esos textos a la RAM para dibujarlo.
+void copiaP(char* buf, const char* p, size_t n) { strncpy_P(buf, p, n - 1); buf[n - 1] = 0; }
+
 // ------------------------------------------------------------
 // 1. PINES
 // ------------------------------------------------------------
@@ -164,11 +168,11 @@ long ultimaSubida = NO_DATO;        // g que subió la última dosis
 bool hayCicloPrevio = false;
 unsigned long tUltimoCiclo = 0, tEstado = 0, tBombaOn = 0;
 bool bombaEncendida = false;
-const char* motivoBloqueo = "";
+const char* motivoBloqueo = nullptr;    // Texto en PROGMEM
 
 unsigned long tMedida = 0, tUltimoToque = 0, tDibujo = 0;
 bool pantallaApagada = false;
-const char* mensaje = nullptr;      // Aviso que sale 2 s a pantalla completa
+const char* mensaje = nullptr;      // Aviso que sale 2 s a pantalla completa (texto en PROGMEM)
 unsigned long tMensaje = 0;
 
 int pagina = 0;
@@ -296,7 +300,7 @@ void avisar(const char* txt) {
   tMensaje = millis();
   tUltimoToque = millis();                     // Enciende la pantalla para que se vea
   Serial.print(F(">> "));
-  Serial.println(txt);
+  Serial.println((const __FlashStringHelper*)txt);
 }
 
 void bloquear(const char* motivo) {
@@ -309,13 +313,13 @@ void bloquear(const char* motivo) {
 
 const char* nombreEstado() {
   switch (estado) {
-    case VIGILANCIA:  return "Vigilando";
-    case REGANDO:     return "REGANDO";
-    case VERIFICANDO: return "Comprobando";
-    case ESCURRIENDO: return "Escurriendo";
-    case BLOQUEADO:   return "BLOQUEADA";
+    case VIGILANCIA:  return PSTR("Vigilando");
+    case REGANDO:     return PSTR("REGANDO");
+    case VERIFICANDO: return PSTR("Comprobando");
+    case ESCURRIENDO: return PSTR("Escurriendo");
+    case BLOQUEADO:   return PSTR("BLOQUEADA");
   }
-  return "?";
+  return PSTR("?");
 }
 
 void evaluarAviso() {
@@ -343,7 +347,7 @@ void empezarDosis(bool manual) {
 
 void maquinaEstados() {
   unsigned long ahora = millis();
-  if (bombaEncendida && ahora - tBombaOn > BOMBA_MAX_MS) { bloquear("Bomba >10 s"); return; }
+  if (bombaEncendida && ahora - tBombaOn > BOMBA_MAX_MS) { bloquear(PSTR("Bomba >10 s")); return; }
 
   switch (estado) {
     case VIGILANCIA: {
@@ -368,9 +372,9 @@ void maquinaEstados() {
         Serial.print(F(">> Subida de peso: ")); Serial.print(ultimaSubida); Serial.println(F(" g"));
         if (dosisManual) {                     // Prueba a mano: solo informa
           estado = VIGILANCIA; tEstado = ahora;
-          avisar("Dosis hecha");
+          avisar(PSTR("Dosis hecha"));
         } else if (!basculaOK || ultimaSubida == NO_DATO || ultimaSubida * 10 < cfg.gDosis * 3) {
-          bloquear("El agua no llega");        // Subió menos del 30 % de lo esperado
+          bloquear(PSTR("El agua no llega"));        // Subió menos del 30 % de lo esperado
         } else {
           estado = ESCURRIENDO; tEstado = ahora;
         }
@@ -450,36 +454,36 @@ void empezarEdicion(int op, int valor, int mn, int mx, int paso) {
 void ejecutar(int op) {                        // Acciones que piden OK para confirmar
   switch (op) {
     case OP_REGAR:
-      if (estado == BLOQUEADO) avisar("Desbloquea antes");
-      else if (estado != VIGILANCIA) avisar("Ya esta regando");
-      else { dosisHechas = 0; empezarDosis(true); avisar("Regando..."); }
+      if (estado == BLOQUEADO) avisar(PSTR("Desbloquea antes"));
+      else if (estado != VIGILANCIA) avisar(PSTR("Ya esta regando"));
+      else { dosisHechas = 0; empezarDosis(true); avisar(PSTR("Regando...")); }
       break;
     case OP_TARA:
-      if (!basculaOK) { avisar("Bascula sin datos"); break; }
-      cfg.tara = hxMedia(); guardar(); hayPesoPrevio = false; avisar("Tara hecha");
+      if (!basculaOK) { avisar(PSTR("Bascula sin datos")); break; }
+      cfg.tara = hxMedia(); guardar(); hayPesoPrevio = false; avisar(PSTR("Tara hecha"));
       break;
     case OP_SECO:
-      if (!basculaOK) { avisar("Bascula sin datos"); break; }
-      cfg.pesoSeco = peso; guardar(); avisar("Peso SECO guardado");
+      if (!basculaOK) { avisar(PSTR("Bascula sin datos")); break; }
+      cfg.pesoSeco = peso; guardar(); avisar(PSTR("Peso SECO guardado"));
       break;
     case OP_MOJADO:
-      if (!basculaOK) { avisar("Bascula sin datos"); break; }
-      cfg.pesoMojado = peso; guardar(); avisar("Peso MOJADO guardado");
+      if (!basculaOK) { avisar(PSTR("Bascula sin datos")); break; }
+      cfg.pesoMojado = peso; guardar(); avisar(PSTR("Peso MOJADO guardado"));
       break;
     case OP_SUELO_AIRE:
-      leerSuelo(); cfg.sueloSeco = sueloCrudo; guardar(); avisar("Suelo seco guardado");
+      leerSuelo(); cfg.sueloSeco = sueloCrudo; guardar(); avisar(PSTR("Suelo seco guardado"));
       break;
     case OP_SUELO_AGUA:
-      leerSuelo(); cfg.sueloMojado = sueloCrudo; guardar(); avisar("Suelo mojado guardado");
+      leerSuelo(); cfg.sueloMojado = sueloCrudo; guardar(); avisar(PSTR("Suelo mojado guardado"));
       break;
     case OP_DESBLOQUEAR:
       if (estado == BLOQUEADO) { estado = VIGILANCIA; tEstado = millis(); }
-      motivoBloqueo = ""; pesoMovido = false; avisar("Desbloqueada");
+      motivoBloqueo = nullptr; pesoMovido = false; avisar(PSTR("Desbloqueada"));
       break;
     case OP_FABRICA:
       bomba(false); ajustesFabrica(); guardar();
       estado = VIGILANCIA; avisoRiego = false; lecturasBajas = 0; hayCicloPrevio = false;
-      avisar("Ajustes de fabrica");
+      avisar(PSTR("Ajustes de fabrica"));
       break;
   }
 }
@@ -487,17 +491,17 @@ void ejecutar(int op) {                        // Acciones que piden OK para con
 void guardarEdicion() {
   switch (opcionPendiente) {
     case OP_CALIBRAR:
-      if (!basculaOK) { avisar("Bascula sin datos"); return; }
-      if (hxMedia() - cfg.tara == 0) { avisar("Pon el peso encima"); return; }
+      if (!basculaOK) { avisar(PSTR("Bascula sin datos")); return; }
+      if (hxMedia() - cfg.tara == 0) { avisar(PSTR("Pon el peso encima")); return; }
       // Si la célula está montada al revés el factor sale negativo y el peso igual sale positivo
       cfg.factor = (hxMedia() - cfg.tara) / (float)valorEdit;
       hayPesoPrevio = false;
-      avisar("Bascula calibrada");
+      avisar(PSTR("Bascula calibrada"));
       break;
-    case OP_DOSIS_MS: cfg.dosisMs    = valorEdit; avisar("Guardado"); break;
-    case OP_DOSIS_G:  cfg.gDosis     = valorEdit; avisar("Guardado"); break;
-    case OP_UMBRAL:   cfg.umbral     = valorEdit; avisar("Guardado"); break;
-    case OP_HORAS:    cfg.horasCiclo = valorEdit; avisar("Guardado"); break;
+    case OP_DOSIS_MS: cfg.dosisMs    = valorEdit; avisar(PSTR("Guardado")); break;
+    case OP_DOSIS_G:  cfg.gDosis     = valorEdit; avisar(PSTR("Guardado")); break;
+    case OP_UMBRAL:   cfg.umbral     = valorEdit; avisar(PSTR("Guardado")); break;
+    case OP_HORAS:    cfg.horasCiclo = valorEdit; avisar(PSTR("Guardado")); break;
   }
   guardar();
 }
@@ -522,9 +526,9 @@ void manejarTeclas() {
         switch (opcion) {
           case OP_VOLVER: modo = PAGINAS; break;
           case OP_AUTO:
-            if (!cfg.autoRiego && !calibrada()) { avisar("Calibra antes"); break; }
+            if (!cfg.autoRiego && !calibrada()) { avisar(PSTR("Calibra antes")); break; }
             cfg.autoRiego = !cfg.autoRiego; guardar();
-            avisar(cfg.autoRiego ? "Riego auto: SI" : "Riego auto: NO");
+            avisar(cfg.autoRiego ? PSTR("Riego auto: SI") : PSTR("Riego auto: NO"));
             break;
           case OP_CALIBRAR: empezarEdicion(OP_CALIBRAR, 500, 10, 4000, 10); break;
           case OP_DOSIS_MS: empezarEdicion(OP_DOSIS_MS, cfg.dosisMs, 200, 8000, 100); break;
@@ -558,58 +562,59 @@ bool numeroGrande = false;
 
 // Escribe un número con signo y un decimal a partir de décimas (225 -> "22.5")
 void decimas(char* buf, size_t n, int d) {
-  if (d == NO_DATO) { snprintf(buf, n, "--"); return; }
-  snprintf(buf, n, "%s%d.%d", d < 0 ? "-" : "", abs(d) / 10, abs(d) % 10);
+  if (d == NO_DATO) { snprintf_P(buf, n, PSTR("--")); return; }
+  snprintf_P(buf, n, PSTR("%s%d.%d"), d < 0 ? "-" : "", abs(d) / 10, abs(d) % 10);
 }
 
 void prepararPagina() {
   char t[8], h[6];
   decimas(t, sizeof(t), temp10);
-  if (hr == NO_DATO) snprintf(h, sizeof(h), "--"); else snprintf(h, sizeof(h), "%d", hr);
+  if (hr == NO_DATO) snprintf_P(h, sizeof(h), PSTR("--")); else snprintf_P(h, sizeof(h), PSTR("%d"), hr);
   int ia = indiceAgua();
   tituloInvertido = (estado == REGANDO || estado == BLOQUEADO);
 
   switch (pagina) {
     case 0:   // Resumen
-      if (estado == VIGILANCIA) snprintf(lin[0], 22, "RESUMEN          1/3");
-      else                      snprintf(lin[0], 22, "%s", nombreEstado());
-      if (ia == NO_DATO) snprintf(lin[1], 22, calibrada() ? "Agua --%%" : "Sin calibrar");
-      else               snprintf(lin[1], 22, "Agua %d%%", ia);
-      if (basculaOK) snprintf(lin[2], 22, "Peso %ld g", peso);
-      else           snprintf(lin[2], 22, "Bascula: sin datos");
-      snprintf(lin[3], 22, "Aire %s C  %s %%HR", t, h);
-      snprintf(lin[4], 22, "Suelo 1: %d %%", sueloPorc);
+      if (estado == VIGILANCIA) snprintf_P(lin[0], 22, PSTR("RESUMEN          1/3"));
+      else                      copiaP(lin[0], nombreEstado(), 22);
+      if (ia == NO_DATO) snprintf_P(lin[1], 22, calibrada() ? PSTR("Agua --%%") : PSTR("Sin calibrar"));
+      else               snprintf_P(lin[1], 22, PSTR("Agua %d%%"), ia);
+      if (basculaOK) snprintf_P(lin[2], 22, PSTR("Peso %ld g"), peso);
+      else           snprintf_P(lin[2], 22, PSTR("Bascula: sin datos"));
+      snprintf_P(lin[3], 22, PSTR("Aire %s C  %s %%HR"), t, h);
+      snprintf_P(lin[4], 22, PSTR("Suelo 1: %d %%"), sueloPorc);
       break;
     case 1:   // Riego
-      snprintf(lin[0], 22, "RIEGO            2/3");
-      snprintf(lin[1], 22, "Auto: %s  %s", cfg.autoRiego ? "SI" : "NO", nombreEstado());
-      snprintf(lin[2], 22, "Umbral %d%% Dosis %d.%ds", cfg.umbral, cfg.dosisMs / 1000, (cfg.dosisMs % 1000) / 100);
-      if (estado == BLOQUEADO)      snprintf(lin[3], 22, "%s", motivoBloqueo);
-      else if (pesoMovido)          snprintf(lin[3], 22, "Maceta movida: espera");
-      else if (avisoRiego)          snprintf(lin[3], 22, "Pide agua");
-      else                          snprintf(lin[3], 22, "No necesita agua");
-      if (ultimaSubida == NO_DATO)  snprintf(lin[4], 22, "Ultima dosis: --");
-      else                          snprintf(lin[4], 22, "Ultima dosis: %+ld g", ultimaSubida);
+      snprintf_P(lin[0], 22, PSTR("RIEGO            2/3"));
+      { char e[12]; copiaP(e, nombreEstado(), sizeof(e));
+        snprintf_P(lin[1], 22, PSTR("Auto: %s  %s"), cfg.autoRiego ? "SI" : "NO", e); }
+      snprintf_P(lin[2], 22, PSTR("Umbral %d%% Dosis %d.%ds"), cfg.umbral, cfg.dosisMs / 1000, (cfg.dosisMs % 1000) / 100);
+      if (estado == BLOQUEADO)      copiaP(lin[3], motivoBloqueo ? motivoBloqueo : PSTR(""), 22);
+      else if (pesoMovido)          snprintf_P(lin[3], 22, PSTR("Maceta movida: espera"));
+      else if (avisoRiego)          snprintf_P(lin[3], 22, PSTR("Pide agua"));
+      else                          snprintf_P(lin[3], 22, PSTR("No necesita agua"));
+      if (ultimaSubida == NO_DATO)  snprintf_P(lin[4], 22, PSTR("Ultima dosis: --"));
+      else                          snprintf_P(lin[4], 22, PSTR("Ultima dosis: %+ld g"), ultimaSubida);
       break;
     default:  // Calibración / revisión del montaje
-      snprintf(lin[0], 22, "SENSORES         3/3");
-      snprintf(lin[1], 22, "S1 %d%%  crudo %d", sueloPorc, sueloCrudo);
-      snprintf(lin[2], 22, "Seco %ld Moj %ld g", cfg.pesoSeco, cfg.pesoMojado);
-      snprintf(lin[3], 22, "SHT45: %s", temp10 == NO_DATO ? "NO RESPONDE" : "OK");
-      snprintf(lin[4], 22, "Bascula: %s", basculaOK ? "OK" : "NO RESPONDE");
+      snprintf_P(lin[0], 22, PSTR("SENSORES         3/3"));
+      snprintf_P(lin[1], 22, PSTR("S1 %d%%  crudo %d"), sueloPorc, sueloCrudo);
+      snprintf_P(lin[2], 22, PSTR("Seco %ld Moj %ld g"), cfg.pesoSeco, cfg.pesoMojado);
+      snprintf_P(lin[3], 22, PSTR("SHT45: %s"), temp10 == NO_DATO ? "NO RESPONDE" : "OK");
+      snprintf_P(lin[4], 22, PSTR("Bascula: %s"), basculaOK ? "OK" : "NO RESPONDE");
       break;
   }
 }
 
 void prepararMenu() {
-  snprintf(lin[0], 22, "MENU   OK = elegir");
+  snprintf_P(lin[0], 22, PSTR("MENU   OK = elegir"));
   int primera = constrain(opcion - 1, 0, N_MENU - 4);
   for (int k = 0; k < 4; k++) {
     int i = primera + k;
     char txt[22];
     textoMenu(i, txt, sizeof(txt));
-    if (i == OP_AUTO) snprintf(lin[k + 1], 22, "%s: %s", txt, cfg.autoRiego ? "SI" : "NO");
-    else              snprintf(lin[k + 1], 22, "%s", txt);
+    if (i == OP_AUTO) snprintf_P(lin[k + 1], 22, PSTR("%s: %s"), txt, cfg.autoRiego ? "SI" : "NO");
+    else              snprintf_P(lin[k + 1], 22, PSTR("%s"), txt);
     if (i == opcion) resaltada = k + 1;
   }
 }
@@ -624,21 +629,21 @@ void dibujar() {
   resaltada = -1; tituloInvertido = false; numeroGrande = false;
 
   if (mensaje) {
-    snprintf(lin[0], 22, "%s", "");
+    copiaP(lin[0], mensaje, 22);
   } else if (modo == PAGINAS) {
     prepararPagina();
   } else if (modo == MENU) {
     prepararMenu();
   } else if (modo == EDITAR) {
     textoMenu(opcionPendiente, lin[0], 22);
-    if (opcionPendiente == OP_CALIBRAR) snprintf(lin[1], 22, "%d g", valorEdit);
-    else snprintf(lin[1], 22, "%d", valorEdit);
+    if (opcionPendiente == OP_CALIBRAR) snprintf_P(lin[1], 22, PSTR("%d g"), valorEdit);
+    else snprintf_P(lin[1], 22, PSTR("%d"), valorEdit);
     numeroGrande = true;
-    snprintf(lin[4], 22, "Arriba/Abajo  OK=ok");
+    snprintf_P(lin[4], 22, PSTR("Arriba/Abajo  OK=ok"));
   } else {  // CONFIRMAR
     textoMenu(opcionPendiente, lin[0], 22);
-    snprintf(lin[2], 22, "OK = hacerlo");
-    snprintf(lin[3], 22, "Arriba/Abajo = no");
+    snprintf_P(lin[2], 22, PSTR("OK = hacerlo"));
+    snprintf_P(lin[3], 22, PSTR("Arriba/Abajo = no"));
   }
 
   oled.firstPage();
@@ -646,8 +651,8 @@ void dibujar() {
     if (mensaje) {
       oled.drawFrame(0, 0, 128, 64);
       oled.setFont(u8g2_font_6x10_tr);
-      int w = oled.getStrWidth(mensaje);
-      oled.drawStr((128 - w) / 2, 36, mensaje);
+      int w = oled.getStrWidth(lin[0]);
+      oled.drawStr((128 - w) / 2, 36, lin[0]);
       continue;
     }
     oled.setFont(u8g2_font_6x10_tr);
@@ -694,7 +699,7 @@ void informeSerie() {
   Serial.print(F(" | Aire "));   Serial.print(t); Serial.print(F(" C "));
   if (hr == NO_DATO) Serial.print(F("--")); else Serial.print(hr); Serial.print(F(" %HR"));
   Serial.print(F(" | Suelo1 ")); Serial.print(sueloPorc); Serial.print(F(" % (crudo ")); Serial.print(sueloCrudo); Serial.print(F(")"));
-  Serial.print(F(" | "));        Serial.print(nombreEstado());
+  Serial.print(F(" | "));        Serial.print((const __FlashStringHelper*)nombreEstado());
   Serial.print(F(" | Auto "));   Serial.println(cfg.autoRiego ? F("SI") : F("NO"));
 }
 
@@ -729,9 +734,9 @@ void setup() {
   unsigned long t0 = millis();
   while (millis() - t0 < 1500) leerHX711();    // Da tiempo al HX711 a dar datos
   leerSensores();
-  snprintf(lin[1], 22, "Bascula: %s", basculaOK ? "OK" : "FALLO");
-  snprintf(lin[2], 22, "SHT45:   %s", temp10 == NO_DATO ? "FALLO" : "OK");
-  snprintf(lin[3], 22, "Suelo 1: crudo %d", sueloCrudo);
+  snprintf_P(lin[1], 22, PSTR("Bascula: %s"), basculaOK ? "OK" : "FALLO");
+  snprintf_P(lin[2], 22, PSTR("SHT45:   %s"), temp10 == NO_DATO ? "FALLO" : "OK");
+  snprintf_P(lin[3], 22, PSTR("Suelo 1: crudo %d"), sueloCrudo);
   oled.firstPage();
   do {
     oled.setFont(u8g2_font_ncenB12_tr);
@@ -756,7 +761,7 @@ void loop() {
     tMedida = millis();
     leerSensores();
     if (!basculaOK && !dosisManual && (estado == REGANDO || estado == VERIFICANDO))
-      bloquear("Bascula sin datos");
+      bloquear(PSTR("Bascula sin datos"));
     evaluarAviso();
     informeSerie();
   }
