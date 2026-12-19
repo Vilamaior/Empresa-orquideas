@@ -141,6 +141,7 @@ U8G2_SH1106_128X64_NONAME_1_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);  // Modo págin
 enum Estado { VIGILANCIA, REGANDO, VERIFICANDO, ESCURRIENDO, BLOQUEADO };
 enum Tecla  { T_NINGUNA, T_ARRIBA, T_ABAJO, T_OK };
 enum Modo   { PAGINAS, MENU, EDITAR, CONFIRMAR };
+Tecla leerTecla();                 // Prototipo aquí: el IDE lo pondría antes del enum y fallaría
 
 Estado estado = VIGILANCIA;
 Modo   modo   = PAGINAS;
