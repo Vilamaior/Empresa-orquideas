@@ -39,6 +39,16 @@
 //  Librería necesaria: solo "U8g2" de oliver (olikraus).
 //  La báscula y el SHT45 se leen sin librería, para que no
 //  haya que instalar nada más.
+//
+//  Cómo está ordenado el programa (cada función lleva encima
+//  un comentario que explica qué hace):
+//   1. Pines             7. Lecturas (suelo, todos los sensores, % de agua)
+//   2. Tiempos y límites 8. Riego (bomba, avisos, bloqueo, estados)
+//   3. Ajustes guardados 9. Botones táctiles
+//   4. Variables         10. Menú
+//   5. Báscula HX711     11. Pantalla
+//   6. Sensor SHT45      12. Monitor Serie
+//                        13. setup() y loop()
 // ============================================================
 
 #include <Arduino.h>
@@ -47,7 +57,11 @@
 #include <U8g2lib.h>
 
 // Los textos fijos van en la memoria de programa (PSTR / F) porque la RAM del Nano
-// es solo de 2 KB. copiaP() pasa uno de esos textos a la RAM para dibujarlo.
+// es solo de 2 KB.
+//
+// copiaP: copia un texto guardado en la memoria de programa a la RAM,
+// para poder escribirlo en la pantalla.
+//   buf = dónde se copia, p = texto original, n = tamaño máximo.
 void copiaP(char* buf, const char* p, size_t n) { strncpy_P(buf, p, n - 1); buf[n - 1] = 0; }
 
 // ------------------------------------------------------------
@@ -99,6 +113,9 @@ struct Ajustes {
   int   sueloMojado;   // Lectura cruda del sensor en agua
 } cfg;
 
+// ajustesFabrica: pone todos los ajustes con sus valores de fábrica
+// (sin calibrar y con el riego automático apagado).
+// Se usa la primera vez que se enciende y con "Borrar ajustes".
 void ajustesFabrica() {
   cfg.marca      = MARCA_AJUSTES;
   cfg.tara       = 0;
@@ -119,6 +136,8 @@ void ajustesFabrica() {
 #endif
 }
 
+// guardar: guarda los ajustes en la EEPROM (memoria que no se borra
+// al desenchufar). Se llama cada vez que cambias algo en el menú.
 void guardar() {
   EEPROM.put(0, cfg);
 #if defined(ARDUINO_ARCH_ESP32)
@@ -126,6 +145,8 @@ void guardar() {
 #endif
 }
 
+// cargar: lee los ajustes guardados al encender. Si no hay ajustes
+// válidos (primera vez), carga los de fábrica y los guarda.
 void cargar() {
 #if defined(ARDUINO_ARCH_ESP32)
   EEPROM.begin(sizeof(Ajustes) + 8);
@@ -145,6 +166,9 @@ U8G2_SH1106_128X64_NONAME_1_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);  // Modo págin
 enum Estado { VIGILANCIA, REGANDO, VERIFICANDO, ESCURRIENDO, BLOQUEADO };
 enum Tecla  { T_NINGUNA, T_ARRIBA, T_ABAJO, T_OK };
 enum Modo   { PAGINAS, MENU, EDITAR, CONFIRMAR };
+// leerTecla: mira los 3 botones táctiles y devuelve el que se acaba de
+// tocar (una vez por toque). Al cambiar un número, mantener ARRIBA
+// o ABAJO lo repite rápido.
 Tecla leerTecla();                 // Prototipo aquí: el IDE lo pondría antes del enum y fallaría
 
 Estado estado = VIGILANCIA;
@@ -189,7 +213,10 @@ long hxMuestras[HX_N];
 uint8_t hxCuenta = 0, hxPos = 0;
 unsigned long tUltimaMuestra = 0;
 
-// Lee una muestra si el HX711 tiene una lista (no espera nunca).
+// leerHX711: lee un dato de la báscula si el HX711 tiene uno listo.
+// No espera nunca: si no hay dato, sale enseguida para no frenar
+// los botones. Guarda las 8 últimas lecturas para hacer la media.
+// Se llama en cada vuelta de loop().
 void leerHX711() {
   if (digitalRead(PIN_HX_DAT) != LOW) return;   // Aún no hay dato
   long v = 0;
@@ -209,6 +236,8 @@ void leerHX711() {
   tUltimaMuestra = millis();
 }
 
+// hxMedia: devuelve la media de las últimas 8 lecturas de la báscula,
+// en "cuentas" del HX711 (todavía no son gramos).
 long hxMedia() {
   if (hxCuenta == 0) return 0;
   long s = 0;                                   // 8 x 24 bits cabe en un long
@@ -219,6 +248,8 @@ long hxMedia() {
 // ------------------------------------------------------------
 // 6. SENSOR DEL AIRE SHT45 (leído sin librería)
 // ------------------------------------------------------------
+// crc8: calcula el código de comprobación que manda el SHT45 con cada
+// dato. Si no coincide, el dato ha llegado mal y se descarta.
 uint8_t crc8(const uint8_t* d, uint8_t n) {
   uint8_t c = 0xFF;
   for (uint8_t i = 0; i < n; i++) {
@@ -228,6 +259,9 @@ uint8_t crc8(const uint8_t* d, uint8_t n) {
   return c;
 }
 
+// leerSHT45: pide una medida al sensor de aire SHT45 y guarda la
+// temperatura (en décimas de grado) y la humedad del aire (%).
+// Devuelve false si el sensor no responde o el dato llega mal.
 bool leerSHT45() {
   Wire.beginTransmission(DIR_SHT45);
   Wire.write(0xFD);                             // Medida de alta precisión
@@ -247,6 +281,8 @@ bool leerSHT45() {
 // ------------------------------------------------------------
 // 7. LECTURAS
 // ------------------------------------------------------------
+// leerSuelo: lee el sensor de sustrato SUELO 1 (media de 10 lecturas)
+// y lo pasa a % con la calibración: 0 % = al aire, 100 % = en agua.
 void leerSuelo() {
   long suma = 0;
   for (int i = 0; i < 10; i++) { suma += analogRead(PIN_SUELO1); delay(2); }
@@ -257,6 +293,9 @@ void leerSuelo() {
   sueloPorc = constrain(p, 0, 100);
 }
 
+// leerSensores: lee todos los sensores (báscula, aire y sustrato).
+// Pasa la báscula a gramos y detecta si alguien ha movido la maceta
+// (un salto de más de 150 g sin estar regando). Se llama cada 2 s.
 void leerSensores() {
   // Báscula
   basculaOK = hxCuenta > 0 && millis() - tUltimaMuestra < 1000;
@@ -278,8 +317,14 @@ void leerSensores() {
   leerSuelo();
 }
 
+// calibrada: dice si ya se han guardado el peso SECO y el MOJADO
+// (con al menos 20 g de diferencia). Sin eso no se puede calcular
+// el % de agua ni encender el riego automático.
 bool calibrada() { return cfg.pesoMojado - cfg.pesoSeco >= 20; }
 
+// indiceAgua: calcula el % de agua de la maceta por su peso.
+// 0 % = peso SECO, 100 % = peso MOJADO. Devuelve NO_DATO si la
+// báscula no responde o la maceta no está calibrada.
 int indiceAgua() {                             // % de agua por peso
   if (!basculaOK || !calibrada()) return NO_DATO;
   long i = 100L * (peso - cfg.pesoSeco) / (cfg.pesoMojado - cfg.pesoSeco);
@@ -289,12 +334,16 @@ int indiceAgua() {                             // % de agua por peso
 // ------------------------------------------------------------
 // 8. RIEGO
 // ------------------------------------------------------------
+// bomba: enciende (true) o apaga (false) la bomba y apunta cuándo
+// se encendió, para el tope de seguridad de 10 s.
 void bomba(bool on) {
   digitalWrite(PIN_BOMBA, on ? HIGH : LOW);    // HIGH abre el MOSFET y la bomba arranca
   bombaEncendida = on;
   if (on) tBombaOn = millis();
 }
 
+// avisar: enseña un aviso en la pantalla durante 2 segundos
+// (y lo escribe en el Monitor Serie). Enciende la pantalla si estaba apagada.
 void avisar(const char* txt) {
   mensaje = txt;
   tMensaje = millis();
@@ -303,6 +352,8 @@ void avisar(const char* txt) {
   Serial.println((const __FlashStringHelper*)txt);
 }
 
+// bloquear: apaga la bomba y deja la maceta BLOQUEADA por seguridad,
+// con el motivo. Solo se sale con Menú > Desbloquear.
 void bloquear(const char* motivo) {
   bomba(false);
   estado = BLOQUEADO;
@@ -311,6 +362,8 @@ void bloquear(const char* motivo) {
   avisar(motivo);
 }
 
+// nombreEstado: devuelve el nombre del estado del riego para la
+// pantalla (Vigilando, REGANDO, Comprobando, Escurriendo, BLOQUEADA).
 const char* nombreEstado() {
   switch (estado) {
     case VIGILANCIA:  return PSTR("Vigilando");
@@ -322,6 +375,9 @@ const char* nombreEstado() {
   return PSTR("?");
 }
 
+// evaluarAviso: decide si la planta pide agua. Cuenta cuántas lecturas
+// seguidas está el % de agua por debajo del umbral; tras 30 min,
+// activa el aviso de riego. El aviso se quita al superar el 60 %.
 void evaluarAviso() {
   int i = indiceAgua();
   if (i == NO_DATO || pesoMovido) return;
@@ -331,10 +387,16 @@ void evaluarAviso() {
   if (avisoRiego && i >= cfg.rearme) avisoRiego = false;
 }
 
+// puedeRegarAuto: dice si el riego automático puede funcionar ahora:
+// está encendido, la báscula responde, la maceta no se ha movido
+// y está calibrada.
 bool puedeRegarAuto() {
   return cfg.autoRiego && basculaOK && !pesoMovido && indiceAgua() != NO_DATO;
 }
 
+// empezarDosis: arranca una dosis de riego. Apunta el peso de antes
+// para comprobar luego que ha subido. manual = true si viene de
+// Menú > Regar 1 dosis.
 void empezarDosis(bool manual) {
   dosisManual = manual;
   pesoAntesDosis = peso;
@@ -345,6 +407,13 @@ void empezarDosis(bool manual) {
   Serial.println(manual ? F(">> Dosis manual") : F(">> Dosis automatica"));
 }
 
+// maquinaEstados: el "cerebro" del riego. Según el estado:
+//   VIGILANCIA : espera a que la planta pida agua y empieza un riego
+//   REGANDO    : apaga la bomba al acabar la dosis
+//   VERIFICANDO: al minuto mira si el peso ha subido; si no, bloquea
+//   ESCURRIENDO: espera 15 min y da otra dosis si aún falta agua
+//   BLOQUEADO  : no hace nada hasta que lo desbloquees
+// También vigila que la bomba nunca pase de 10 s seguidos.
 void maquinaEstados() {
   unsigned long ahora = millis();
   if (bombaEncendida && ahora - tBombaOn > BOMBA_MAX_MS) { bloquear(PSTR("Bomba >10 s")); return; }
@@ -440,17 +509,22 @@ const char MENU_TXT[N_MENU][21] PROGMEM = {
   "Borrar ajustes"
 };
 
+// textoMenu: copia el texto de la opción i del menú a buf.
 void textoMenu(int i, char* buf, size_t n) {
   strncpy_P(buf, MENU_TXT[i], n - 1);
   buf[n - 1] = 0;
 }
 
+// empezarEdicion: abre la pantalla para cambiar un número del menú,
+// con su valor inicial, mínimo, máximo y cuánto cambia en cada toque.
 void empezarEdicion(int op, int valor, int mn, int mx, int paso) {
   opcionPendiente = op; valorEdit = constrain(valor, mn, mx);
   minEdit = mn; maxEdit = mx; pasoEdit = paso;
   modo = EDITAR;
 }
 
+// ejecutar: hace la acción del menú que acabas de confirmar con OK
+// (regar, tara, guardar pesos, calibrar sustrato, desbloquear, borrar).
 void ejecutar(int op) {                        // Acciones que piden OK para confirmar
   switch (op) {
     case OP_REGAR:
@@ -488,6 +562,8 @@ void ejecutar(int op) {                        // Acciones que piden OK para con
   }
 }
 
+// guardarEdicion: guarda el número que acabas de cambiar (peso de
+// calibración, dosis, gramos, umbral u horas) al pulsar OK.
 void guardarEdicion() {
   switch (opcionPendiente) {
     case OP_CALIBRAR:
@@ -506,6 +582,9 @@ void guardarEdicion() {
   guardar();
 }
 
+// manejarTeclas: hace lo que toca con cada botón según dónde estés
+// (pantallas de datos, menú, cambiando un número o confirmando).
+// Si la pantalla estaba apagada, el primer toque solo la enciende.
 void manejarTeclas() {
   Tecla t = leerTecla();
   if (t == T_NINGUNA) return;
@@ -560,12 +639,15 @@ int  resaltada = -1;                            // Línea del menú resaltada
 bool tituloInvertido = false;
 bool numeroGrande = false;
 
-// Escribe un número con signo y un decimal a partir de décimas (225 -> "22.5")
+// decimas: escribe un número en décimas con su coma (225 -> "22.5").
+// Se usa para la temperatura. Pone "--" si no hay dato.
 void decimas(char* buf, size_t n, int d) {
   if (d == NO_DATO) { snprintf_P(buf, n, PSTR("--")); return; }
   snprintf_P(buf, n, PSTR("%s%d.%d"), d < 0 ? "-" : "", abs(d) / 10, abs(d) % 10);
 }
 
+// prepararPagina: prepara los textos de la pantalla de datos actual:
+// 1/3 RESUMEN, 2/3 RIEGO o 3/3 SENSORES.
 void prepararPagina() {
   char t[8], h[6];
   decimas(t, sizeof(t), temp10);
@@ -606,6 +688,8 @@ void prepararPagina() {
   }
 }
 
+// prepararMenu: prepara las 4 opciones del menú que se ven,
+// con la elegida resaltada.
 void prepararMenu() {
   snprintf_P(lin[0], 22, PSTR("MENU   OK = elegir"));
   int primera = constrain(opcion - 1, 0, N_MENU - 4);
@@ -619,6 +703,9 @@ void prepararMenu() {
   }
 }
 
+// dibujar: dibuja la pantalla (aviso, datos, menú, número o
+// confirmación). Apaga la pantalla tras 5 min sin tocarla,
+// salvo si está regando, bloqueada o pidiendo agua.
 void dibujar() {
   bool apagar = millis() - tUltimoToque > PANTALLA_OFF_MS && modo == PAGINAS &&
                 estado != BLOQUEADO && estado != REGANDO && !avisoRiego;
@@ -690,6 +777,8 @@ void dibujar() {
 // ------------------------------------------------------------
 // 12. MONITOR SERIE
 // ------------------------------------------------------------
+// informeSerie: escribe en el Monitor Serie (115200) una línea con
+// todas las lecturas. Sirve para revisar el montaje desde el ordenador.
 void informeSerie() {
   char t[8];
   decimas(t, sizeof(t), temp10);
@@ -706,6 +795,9 @@ void informeSerie() {
 // ------------------------------------------------------------
 // 13. ARRANQUE Y BUCLE
 // ------------------------------------------------------------
+// setup: se ejecuta una vez al encender. Apaga la bomba lo primero,
+// prepara los pines, carga los ajustes, arranca la pantalla y enseña
+// 3 segundos la comprobación de sensores.
 void setup() {
   pinMode(PIN_BOMBA, OUTPUT);
   bomba(false);                                // Lo primero: bomba apagada
@@ -753,6 +845,9 @@ void setup() {
   tUltimoToque = millis();
 }
 
+// loop: se repite sin parar. En cada vuelta: lee la báscula y los
+// botones; cada 2 s lee los sensores y decide si hay que regar;
+// avanza el riego; y cada 0,25 s redibuja la pantalla.
 void loop() {
   leerHX711();
   manejarTeclas();
