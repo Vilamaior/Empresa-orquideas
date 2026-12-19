@@ -51,7 +51,7 @@ Se hace una sola vez, con el Arduino suelto y enchufado al ordenador por USB.
 
 El pin 1 de cada conector de la placa está marcado con un triángulo.
 
-1. **HX711:** enchúfalo tumbado en sus zócalos (rótulo U2), con el chip hacia arriba. Las letras del HX711 (GND, CLK, DAT, VCC... y RED, BLK, WHT, GRN) tienen que coincidir con las de la placa.
+1. **HX711** (el módulo rojo "Load Cell Amp"): enchúfalo tumbado en sus zócalos (rótulo U2), con el chip hacia arriba. La fila RED, BLK, WHT, GRN, YLW queda hacia los conectores de la bomba y las boyas, y la fila GND, CLK, DAT, VCC, VDD hacia el Arduino. Las letras tienen que coincidir con las impresas en la placa.
 2. **Arduino:** enchúfalo en sus zócalos (rótulo U1) con el conector USB hacia el borde marcado "USB". Comprueba que no queda ninguna patilla fuera.
 3. **Placa en la caja:** atornilla la placa a los 4 pilares de la base con los tornillos M3x6. Los conectores laterales quedan delante de sus ventanas.
 
@@ -76,7 +76,7 @@ El pin 1 de cada conector de la placa está marcado con un triángulo.
 
 | Qué | Conector | Cables (pin 1 → último) |
 |---|---|---|
-| Célula de carga | **CELULA** | Cada cable al punto de **su mismo color** marcado en la placa: rojo con rojo (RED), negro con negro (BLK), blanco con blanco (WHT), verde con verde (GRN) |
+| Célula de carga | **CELULA** | Cada cable al punto de **su mismo color** marcado en la placa: rojo con rojo (RED), negro con negro (BLK), blanco con blanco (WHT), verde con verde (GRN). El punto **YLW** (amarillo) se queda libre: es para el cable de malla que traen algunas células, y la del kit tiene solo 4 cables |
 | Sensor de aire SHT45 | **SHT45** (J7) | negro (GND), rojo (3,3 V), azul (SDA), amarillo (SCL) |
 | Sensor de sustrato | **SUELO 1** (J2) | señal (AOUT), VCC, GND |
 | Bomba | **BOMBA** (J12) | rojo (+12 V), negro (−) |
